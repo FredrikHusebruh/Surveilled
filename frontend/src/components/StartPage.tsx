@@ -1,5 +1,5 @@
 import type { Level } from "../api/schemas.ts";
-import { START_PAGE_NOTE, TRAINING } from "../game/copy.ts";
+import { FOLDER, START_PAGE_NOTE, TRAINING } from "../game/copy.ts";
 import type { Message } from "../hooks/useBoardPlay.ts";
 import { Button } from "./Button.tsx";
 import { Folder } from "./Folder.tsx";
@@ -20,8 +20,8 @@ type Props = {
 };
 
 /**
- * A record that hasn't been opened: the sealed folder on the desk, with two actions, Open record
- * and How to play. Opening it breaks the seal; the orders inside are then fed into the typewriter.
+ * A record that hasn't been opened: the sealed folder on the desk, with two actions, Break the
+ * seal and How to play. Opening it breaks the seal; the orders inside are then fed into the typewriter.
  * The folder is sized by the screen's height as well as its width, so the page fits one screen.
  */
 export function StartPage({ dayNumber, level, numeral, total, opening, message, onOpen, onOpened, onTraining }: Props) {
@@ -40,7 +40,7 @@ export function StartPage({ dayNumber, level, numeral, total, opening, message, 
       <div className="grid gap-(--space-2)">
         <div className="flex gap-(--space-2)">
           <Button primary className="flex-1" onClick={onOpen} disabled={opening}>
-            Open record
+            {FOLDER.open}
           </Button>
           <Button className="flex-1" onClick={onTraining}>
             {TRAINING.open}

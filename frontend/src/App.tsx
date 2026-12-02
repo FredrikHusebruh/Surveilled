@@ -8,13 +8,16 @@ import { CookieNotice } from "./components/CookieNotice.tsx";
 import { Desk } from "./components/Desk.tsx";
 import { DevTools } from "./components/DevTools.tsx";
 import { HelpButton } from "./components/HelpButton.tsx";
+import { LetterScreen } from "./components/LetterScreen.tsx";
 import { MessageLine } from "./components/MessageLine.tsx";
+import { PosterPage } from "./components/PosterPage.tsx";
 import { RecordScreen } from "./components/RecordScreen.tsx";
 import { Report } from "./components/Report.tsx";
 import { RulesCard } from "./components/RulesCard.tsx";
 import { SoundButton } from "./components/SoundButton.tsx";
 import { SpaceBar } from "./components/SpaceBar.tsx";
 import { StartPage } from "./components/StartPage.tsx";
+import { TrainingOffer } from "./components/TrainingOffer.tsx";
 import { TrainingScreen } from "./components/TrainingScreen.tsx";
 import { TypewriterFrame } from "./components/TypewriterFrame.tsx";
 import { TRAINING, romanNumeral } from "./game/copy.ts";
@@ -34,11 +37,11 @@ type TrainingVisit = { level: number; fromOrders: boolean };
 const LAST_TRAINING = 4;
 
 /**
- * The one page. A record that hasn't been opened is a sealed folder on the desk (`Desk`); opened,
+ * The one page. Every visit starts at the Ministry's poster (`PosterPage`). A record that hasn't been opened is a sealed folder on the desk (`Desk`); opened,
  * its orders unfold on the desk with Start operation under them. Everything after that is a sheet
  * in the typewriter (`TypewriterFrame`), exactly one screen tall: the record's sheet
- * (`RecordScreen`) with the hints as keys. When a record closes, the Archivist's report is fed in in its place, and the "?"
- * feeds in the rules the same way; "Back to record" returns to the record, which stays mounted
+ * (`RecordScreen`) with the hints as keys. When a record closes, the typewriter sinks away and the resistance's report slides up onto the desk as a letter (`LetterScreen`), and the "?"
+ * feeds the rules in as a sheet in its place; "Back to record" returns to the record, which stays mounted
  * underneath, and Show report brings the report back. A training record is played on its own sheet; the day's
  * typewriter stays mounted underneath, hidden, so the orders don't type themselves out again on
  * return. The cookie notice sits at the foot of the desk, or on the machine, until acknowledged.
@@ -49,6 +52,8 @@ export default function App() {
   const opening = useRecordOpening(level);
   const cookieNotice = useCookieNotice();
   const [helpOpen, setHelpOpen] = useState(false);
+  // In memory only: every visit starts at the poster.
+  const [onDuty, setOnDuty] = useState(false);
   const [training, setTraining] = useState<TrainingVisit | null>(null);
   const trainingDone = useTrainingDone();
   const onStartPage = daily !== null && level !== null && level.state === "open";
@@ -65,10 +70,13 @@ export default function App() {
     play.notify,
   );
 
-  // The report or the rules, fed into the typewriter in the record's place.
+  // The report (a letter on the desk) or the rules (a sheet fed into the typewriter in the record's place).
   const side = report.open ? "report" : helpOpen ? "rules" : null;
   const closeSide = side === "report" ? report.hide : () => setHelpOpen(false);
   const sideHeading = useSideSheet(side, closeSide);
+  // Once a letter has been read, the typewriter rises back into view when it goes.
+  const [letterSeen, setLetterSeen] = useState(false);
+  if (side === "report" && !letterSeen) setLetterSeen(true);
 
   const startTraining = (trainingLevel: number, fromOrders: boolean) => {
     wakeSound();
@@ -79,7 +87,19 @@ export default function App() {
   );
 
   let screen: ReactNode;
-  if (onStartPage && opening.phase !== "briefing") {
+  if (!onDuty) {
+    screen = (
+      <PosterPage
+        dayNumber={daily?.dayNumber ?? null}
+        notice={notice}
+        onReport={() => {
+          wakeSound();
+          setOnDuty(true);
+        }}
+        onTraining={() => startTraining(1, false)}
+      />
+    );
+  } else if (onStartPage && opening.phase !== "briefing") {
     screen = (
       <Desk dayNumber={daily.dayNumber} day={daily.day} toppled={daily.outcome === "toppled"} notice={notice}>
         <StartPage
@@ -114,98 +134,122 @@ export default function App() {
         />
         {play.message.alert && <MessageLine message={play.message} />}
         <div className="flex gap-(--space-2)">
-          {trainingFirst ? (
-            <>
-              <Button primary className="flex-1" onClick={() => startTraining(level.level, true)}>
-                {TRAINING.start}
-              </Button>
-              <Button className="flex-1" onClick={() => trainingDone.markDone(level.level)}>
-                {TRAINING.skip}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                primary
-                className="flex-1"
-                disabled={play.pending}
-                onClick={() => {
-                  wakeSound();
-                  play.openLevel(level.level);
-                }}
-              >
-                Start operation
-              </Button>
-              <Button className="flex-1" onClick={() => startTraining(level.level, true)}>
-                {TRAINING.open}
-              </Button>
-            </>
-          )}
+          <Button
+            primary
+            className="flex-1"
+            disabled={play.pending}
+            onClick={() => {
+              wakeSound();
+              play.openLevel(level.level);
+            }}
+          >
+            Start operation
+          </Button>
+          <Button className="flex-1" onClick={() => startTraining(level.level, true)}>
+            {TRAINING.open}
+          </Button>
         </div>
+        {/* Unmounted while a training is played: an open modal dialog would make it inert. */}
+        {trainingFirst && training === null && (
+          <TrainingOffer
+            level={level.level}
+            numeral={romanNumeral(level.level - 1)}
+            onStart={() => startTraining(level.level, true)}
+            onSkip={() => trainingDone.markDone(level.level)}
+          />
+        )}
       </Desk>
     );
   } else {
     const nextOpen = daily !== null && level !== null && daily.levels[level.level]?.state === "open";
+    const lettered = side === "report" && daily !== null && level !== null && game !== null;
+    // While the letter is in, the typewriter sinks out of view (fixed, so it never makes the page
+    // scroll) and stays mounted, inert; Back to record raises it again.
+    const machineMotion = lettered
+      ? "fixed inset-0 motion-safe:animate-sink motion-reduce:invisible"
+      : letterSeen
+        ? "motion-safe:animate-rise"
+        : "";
     screen = (
-      <TypewriterFrame
-        sheet={`${side ?? "record"}:${daily?.day ?? ""}:${level?.level ?? ""}`}
-        notice={notice}
-        left={<SoundButton />}
-        right={game !== null && <HelpButton open={helpOpen} onToggle={() => setHelpOpen((open) => !open)} />}
-        paper={
-          <>
-            <div className={side === null ? "contents" : "hidden"}>
-              <RecordScreen
-                daily={daily}
-                level={level}
-                game={game}
-                receivedAt={play.receivedAt}
-                selected={play.selected}
-                hinted={play.hinted}
-                reveal={play.reveal}
-                justMarked={play.justMarked}
-                alarm={play.alarm}
-                message={play.message}
-                onView={play.viewLevel}
-                onTap={play.tapCell}
-                onMark={play.markCell}
-              />
-            </div>
-            {side === "report" && daily !== null && level !== null && game !== null && (
-              <Report
-                daily={daily}
-                level={level.level}
-                game={game}
-                streakDays={play.streakDays}
-                standing={standing}
-                message={play.message}
-                headingRef={sideHeading}
-              />
+      <>
+        <div className={machineMotion} inert={lettered}>
+          <TypewriterFrame
+            // The report is a letter on the desk, not a sheet: only the rules feed a new sheet in.
+            sheet={`${side === "rules" ? "rules" : "record"}:${daily?.day ?? ""}:${level?.level ?? ""}`}
+            notice={lettered ? undefined : notice}
+            left={<SoundButton />}
+            right={game !== null && <HelpButton open={helpOpen} onToggle={() => setHelpOpen((open) => !open)} />}
+            paper={
+              <>
+                <div className={side === "rules" ? "hidden" : "contents"}>
+                  <RecordScreen
+                    daily={daily}
+                    level={level}
+                    game={game}
+                    receivedAt={play.receivedAt}
+                    selected={play.selected}
+                    hinted={play.hinted}
+                    reveal={play.reveal}
+                    justMarked={play.justMarked}
+                    alarm={play.alarm}
+                    message={play.message}
+                    onView={play.viewLevel}
+                    onTap={play.tapCell}
+                    onMark={play.markCell}
+                  />
+                </div>
+                {side === "rules" && <RulesCard level={level?.level ?? 1} headingRef={sideHeading} />}
+              </>
+            }
+          >
+            {side === null && daily !== null && game !== null && game.status === "play" && (
+              <Controls hints={daily.hintsAvailable} opening={play.opening} onHint={play.takeHint} />
             )}
-            {side === "rules" && <RulesCard level={level?.level ?? 1} headingRef={sideHeading} />}
-          </>
-        }
-      >
-        {side === null && daily !== null && game !== null && game.status === "play" && (
-          <Controls hints={daily.hintsAvailable} opening={play.opening} onHint={play.takeHint} />
+            {side === null && closed && report.delivered && (
+              <SpaceBar primary onClick={report.show}>
+                Show report
+              </SpaceBar>
+            )}
+            {side === "rules" && <SpaceBar onClick={closeSide}>Back to record</SpaceBar>}
+          </TypewriterFrame>
+        </div>
+        {lettered && (
+          <LetterScreen
+            dayNumber={daily.dayNumber}
+            day={daily.day}
+            toppled={daily.outcome === "toppled"}
+            recordNo={game.recordNo}
+            notice={notice}
+            actions={
+              <>
+                {nextOpen && (
+                  <Button primary className="flex-1" onClick={() => play.viewLevel(level.level + 1)}>
+                    Next record
+                  </Button>
+                )}
+                {dayOver && (
+                  <Button primary className="flex-1" onClick={shareCard.share}>
+                    Share result
+                  </Button>
+                )}
+                <Button className="flex-1" onClick={closeSide}>
+                  Back to record
+                </Button>
+              </>
+            }
+          >
+            <Report
+              daily={daily}
+              level={level.level}
+              game={game}
+              streakDays={play.streakDays}
+              standing={standing}
+              message={play.message}
+              headingRef={sideHeading}
+            />
+          </LetterScreen>
         )}
-        {side === null && closed && (
-          <SpaceBar primary onClick={report.show}>
-            Show report
-          </SpaceBar>
-        )}
-        {side === "report" && nextOpen && (
-          <SpaceBar primary onClick={() => play.viewLevel(level.level + 1)}>
-            Next record
-          </SpaceBar>
-        )}
-        {side === "report" && dayOver && (
-          <SpaceBar primary onClick={shareCard.share}>
-            Share result
-          </SpaceBar>
-        )}
-        {side !== null && <SpaceBar onClick={closeSide}>Back to record</SpaceBar>}
-      </TypewriterFrame>
+      </>
     );
   }
 
@@ -228,6 +272,7 @@ export default function App() {
         <div className="mx-auto max-w-(--sheet-max) px-(--space-5) py-(--space-4)">
           <DevTools
             onReset={play.resetToday}
+            onFirstVisit={play.firstVisit}
             levels={daily.levels}
             current={level?.level ?? null}
             onViewLevel={play.viewLevel}

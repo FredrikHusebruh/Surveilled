@@ -18,10 +18,10 @@ type Props = ComponentProps<typeof Machine> & {
 
 /**
  * Every screen after the folder: a sheet of paper rolled into a typewriter, exactly one screen
- * tall. The paper fills what the machine leaves; anything taller than that (the orders, the
- * report, a record on a very short screen) scrolls inside the paper, like feeding it through, so
+ * tall. The paper fills what the machine leaves; anything taller than that (the rules card, a
+ * record on a very short screen) scrolls inside the paper, like feeding it through, so
  * the page itself never scrolls. The paper is not remounted when the sheet changes, so a record
- * kept underneath (hidden while its report is read) keeps its state.
+ * kept underneath (hidden while the rules are in, or sunk out of view while the resistance's letter is read) keeps its state.
  */
 export function TypewriterFrame({ sheet, paper, ...machine }: Props) {
   const paperRef = useRef<HTMLDivElement>(null);

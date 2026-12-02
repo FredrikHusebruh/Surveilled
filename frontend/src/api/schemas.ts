@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// The site's CSP (public/_headers) allows no eval, so zod must not try its compiled fast path:
+// the probe would fail safely but log a CSP violation on every page load.
+z.config({ jitless: true });
+
 /**
  * Wire shapes for the Surveilled API, mirroring backend/app/schemas. Every response is parsed
  * through these before use, so a backend change that breaks the contract fails loudly here.

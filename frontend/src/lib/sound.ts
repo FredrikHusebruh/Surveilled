@@ -125,6 +125,19 @@ export function feedPaper(): void {
   });
 }
 
+/**
+ * The resistance's letter slid onto the desk: a dry paper hiss as it slides, and a soft pat as it
+ * comes to rest. Not the platen's ratchet: nobody typed it here.
+ */
+export function deliverLetter(): void {
+  play((ctx, out, now) => {
+    swell(ctx, out, now, { type: "bandpass", from: 2400, to: 4000, q: 0.7, level: 0.05, attack: 0.08, length: LETTER_SLIDE_S });
+    thump(ctx, out, now + LETTER_SLIDE_S, { from: 160, to: 90, level: 0.08, decay: 0.05 });
+  });
+}
+
+const LETTER_SLIDE_S = 0.42;
+
 /** A soft tick: a mark or a stamp was taken back. */
 export function tick(): void {
   play((ctx, out, now) => {

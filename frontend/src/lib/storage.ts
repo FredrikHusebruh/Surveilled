@@ -41,6 +41,19 @@ export function writeStored(key: string, value: unknown): void {
   }
 }
 
+/**
+ * Removes every value the game has stored in this browser (developer tool: play as a first-time
+ * visitor). Only the game's own prefixed keys are touched. A blocked storage only warns.
+ */
+export function clearAllStored(): void {
+  try {
+    const keys = Object.keys(window.localStorage).filter((key) => key.startsWith(PREFIX));
+    for (const key of keys) window.localStorage.removeItem(key);
+  } catch (error) {
+    console.warn("localStorage unavailable; nothing was cleared.", error);
+  }
+}
+
 /** Removes a stored value. A blocked storage only warns. */
 export function removeStored(key: string): void {
   try {

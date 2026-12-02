@@ -17,6 +17,7 @@ import {
   defaultMessage,
   failureMessage,
 } from "../game/copy.ts";
+import { clearAllStored } from "../lib/storage.ts";
 import { say, useBoardPlay, type BoardMoves, type Message } from "./useBoardPlay.ts";
 import { useLocalDay } from "./useLocalDay.ts";
 import { useSerialTasks } from "./useSerialTasks.ts";
@@ -164,6 +165,19 @@ export function useDaily() {
     });
   }, [day, run, adopt, resetBoard]);
 
+  /**
+   * Developer tool: play as a first-time visitor. Wipes today's progress on the server, forgets
+   * everything this browser stored (trainings done, the cookie notice, the streak, the sound
+   * switch) and reloads, so every hook starts from scratch. Needs SURVEILLED_DEV_MODE.
+   */
+  const firstVisit = useCallback(() => {
+    void run(async () => {
+      await resetDay(day);
+      clearAllStored();
+      window.location.reload();
+    });
+  }, [day, run]);
+
   return {
     daily,
     receivedAt: session?.receivedAt ?? 0,
@@ -185,6 +199,7 @@ export function useDaily() {
     markCell: board.markCell,
     takeHint: board.takeHint,
     resetToday,
+    firstVisit,
   };
 }
 

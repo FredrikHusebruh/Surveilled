@@ -1,26 +1,29 @@
 import type { Daily, Level, Standing } from "../api/schemas.ts";
-import { formatClock, plural, romanNumeral, standingShareLine } from "./copy.ts";
+import { formatClock, romanNumeral, standingShareRank } from "./copy.ts";
 
 /**
- * The spoiler-free result card players paste into chats (design.md, "Growth and money surfaces").
- * Plain text only: no emoji, no board positions. Example:
+ * The spoiler-free result card players paste into chats (design.md, "Growth and money surfaces"),
+ * written as an intercepted Ministry telegram. Short like other daily games' cards: the first line
+ * carries the result, because it is often all a chat preview shows. No board positions, no spaced
+ * columns (chat apps use proportional fonts) and no emoji. Example:
  *
- *   SURVEILLED · Day 34
- *   I   ■ 00:48
- *   II  ■ 02:15
- *   III ■ 05:02 · 1 strike
- *   IV  ■ 11:40 · 2 hints
- *   REGIME TOPPLED · 20:45
- *   Score 22:45 · top 8% of 1,204 insiders
- *   Toppled 3 days running
+ *   SURVEILLED #34 — REGIME TOPPLED
+ *   RECORDS ■■■■  TIME 20:45  SCORE 22:45
+ *   TOP 8% OF 1,204 INSIDERS. STOP.
+ *   TOPPLED 3 DAYS RUNNING. STOP.
  *   https://example.org
+ *
+ * The score and the ranking join once the standing has arrived; the ranking only when enough
+ * insiders have finished to compare.
  */
 export function shareText(daily: Daily, streakDays: number, link: string, standing: Standing | null): string {
-  const lines = [`SURVEILLED · Day ${daily.dayNumber}`];
-  lines.push(...daily.levels.map((level, index) => levelLine(level, index)));
-  lines.push(verdictLine(daily));
-  if (standing !== null) lines.push(standingShareLine(standing));
-  if (daily.outcome === "toppled" && streakDays >= 2) lines.push(`Toppled ${streakDays} days running`);
+  const figures = [`RECORDS ${daily.levels.map(levelMark).join("")}`, `TIME ${formatClock(totalSeconds(daily))}`];
+  if (standing !== null) figures.push(`SCORE ${formatClock(standing.totalSeconds)}`);
+
+  const lines = [`SURVEILLED #${daily.dayNumber} — ${verdict(daily)}`, figures.join("  ")];
+  const rank = standing !== null && standing.comparable ? standingShareRank(standing) : null;
+  if (rank !== null) lines.push(`${rank.toUpperCase()}. STOP.`);
+  if (daily.outcome === "toppled" && streakDays >= 2) lines.push(`TOPPLED ${streakDays} DAYS RUNNING. STOP.`);
   lines.push(link);
   return lines.join("\n");
 }
@@ -30,20 +33,15 @@ export function totalSeconds(daily: Daily): number {
   return daily.levels.reduce((sum, level) => sum + (level.game?.elapsedSeconds ?? 0), 0);
 }
 
-function levelLine(level: Level, index: number): string {
-  const numeral = romanNumeral(index).padEnd(3, " ");
-  const game = level.game;
-  if (level.state === "seen") return `${numeral} □ Seen`;
-  if (level.state !== "filed" || game === null) return `${numeral} □`;
-  const extras = [
-    game.strikes > 0 ? plural(game.strikes, "strike") : null,
-    game.hints > 0 ? plural(game.hints, "hint") : null,
-  ].filter((part) => part !== null);
-  return [`${numeral} ■ ${formatClock(game.elapsedSeconds)}`, ...extras].join(" · ");
+/** ■ filed, □ seen, · not reached. */
+function levelMark(level: Level): string {
+  if (level.state === "filed") return "■";
+  if (level.state === "seen") return "□";
+  return "·";
 }
 
-function verdictLine(daily: Daily): string {
-  if (daily.outcome === "toppled") return `REGIME TOPPLED · ${formatClock(totalSeconds(daily))}`;
+function verdict(daily: Daily): string {
+  if (daily.outcome === "toppled") return "REGIME TOPPLED";
   const seenAt = daily.levels.findIndex((level) => level.state === "seen");
   if (seenAt >= 0) return `SEEN ON LEVEL ${romanNumeral(seenAt)}`;
   return "UNDER OBSERVATION";

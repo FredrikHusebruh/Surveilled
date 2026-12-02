@@ -24,11 +24,11 @@ type Props = {
 };
 
 /**
- * The verdict once a record closes, as a typewritten report from the Archivist, fed into the
- * typewriter in the record's place: letterhead, the verdict stamp ("Rectified", "Toppled" or "Seen"), a short
+ * The verdict once a record closes, as a typewritten letter from the resistance, slid onto the
+ * desk once the record has closed (`LetterScreen`): letterhead, the verdict stamp ("Rectified", "Toppled" or "Seen"), a short
  * letter, the result line and, once the day is over, the standing among everyone who finished
- * the same day and the countdown. Its actions (Next record, Share result, Back to record) are on
- * the machine's bars. The share card itself isn't shown: Share result copies it. The reports
+ * the same day and the countdown. Its actions (Next record, Share result, Back to record) are
+ * buttons under the letter. The share card itself isn't shown: Share result copies it. The reports
  * that close the day ("Seen" and "Toppled") carry the coffee ring. Its one primary action moves
  * the player on: the next record, or sharing the day's result.
  */

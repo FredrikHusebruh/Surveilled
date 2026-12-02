@@ -4,7 +4,7 @@ import { MARK_GESTURE, type PointerText } from "./copy.ts";
  * The operation orders inside each folder: a typewritten letter from the resistance that tells
  * the day's story one assignment at a time, then the orders for playing that level.
  *
- * The story: the player is a draughtsman in the Ministry's Planning Office. Every floor plan
+ * The story: the player is an insider in the Ministry's Planning Office, code name Operative K-7. Every floor plan
  * crosses their desk, but the cameras are drawn elsewhere; only their counts reach the plans. Each
  * record is one plan: the player marks its cameras, checking the doubtful spots in person on their
  * rounds (a camera there sees them: a strike), so that the resistance's team can go in unseen.
@@ -16,10 +16,10 @@ import { MARK_GESTURE, type PointerText } from "./copy.ts";
  */
 
 export const OPERATION = "Operation Blind Spot";
-export const SENDER = "The Archivist";
-export const RECIPIENT = "Draughtsman, Planning Office";
-export const SALUTATION = "Draughtsman,";
-export const SIGN_OFF = "The Archivist";
+export const SENDER = "The Resistance";
+export const RECIPIENT = "Operative K-7";
+export const SALUTATION = "K-7,";
+export const SIGN_OFF = "The Resistance";
 export const DESTROY_NOTE = "Destroy after reading. The clock starts when you start the operation.";
 
 export type Briefing = {
@@ -93,7 +93,7 @@ export function briefingFor(level: number): Briefing {
   return briefing;
 }
 
-/** The Archivist's report once a record closes, before the result line. */
+/** The Resistance's report once a record closes, before the result line. */
 export function reportLetter(outcome: "filed" | "seen" | "toppled"): string[] {
   switch (outcome) {
     case "filed":

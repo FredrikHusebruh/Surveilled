@@ -165,6 +165,19 @@ export function trainingCopy(level: number): TrainingCopy {
   return copy;
 }
 
+/**
+ * The pop-up that offers a level's training before its orders (`TrainingOffer.tsx`): the first
+ * level teaches the rules, later ones their new rule. It says plainly that nothing counts.
+ */
+export function trainingOffer(level: number, numeral: string): { title: string; text: string } {
+  const { name } = trainingCopy(level);
+  const record = `Training record ${numeral} · ${name}`;
+  const after = "on a small practice board. Nothing is timed or scored, and your orders wait here.";
+  return level === 1
+    ? { title: "New here?", text: `${record} teaches the rules ${after}` }
+    : { title: `New rule: ${name}`, text: `${record} teaches it ${after}` };
+}
+
 /** How a move during a guided step is answered: let it through, or say why not. */
 export type GuidedReply = "allow" | "wrongCell" | "wrongMove" | "ignore";
 

@@ -5,9 +5,10 @@ const AFTER_FILED_MS = 700;
 const AFTER_SEEN_MS = 3300;
 
 /**
- * Whether the Archivist's report sheet is up. `reportKey` names a closed record (null while it is
+ * Whether the resistance's report sheet is up. `reportKey` names a closed record (null while it is
  * in play). Each closed record's report opens on its own once, after a pause; the player can close
- * it and bring it back with Show report.
+ * it and bring it back with Show report. `delivered` stays false until it has come by itself, so
+ * Show report is never offered while the report is still on its way.
  */
 export function useReport(reportKey: string | null, seen: boolean) {
   const [shown, setShown] = useState<string | null>(null);
@@ -28,5 +29,10 @@ export function useReport(reportKey: string | null, seen: boolean) {
   const show = useCallback(() => setShown(reportKey), [reportKey]);
   const hide = useCallback(() => setShown(null), []);
 
-  return { open: reportKey !== null && shown === reportKey, show, hide };
+  return {
+    open: reportKey !== null && shown === reportKey,
+    delivered: reportKey !== null && delivered.has(reportKey),
+    show,
+    hide,
+  };
 }

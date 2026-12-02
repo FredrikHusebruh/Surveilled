@@ -102,16 +102,17 @@ export function scoreLines(standing: Standing): ScoreLine[] {
   return lines;
 }
 
-/** The standing on the share card: "Score 22:45 · top 8% of 1,204 insiders". */
-export function standingShareLine(standing: Standing): string {
-  const score = `Score ${formatClock(standing.totalSeconds)}`;
-  const phrase = standing.comparable ? rankingPhrase(standing) : null;
-  return phrase === null ? score : `${score} · ${phrase.toLowerCase()} of ${insiders(standing.players)}`;
+/** The ranking on the share card ("Top 8% of 1,204 insiders"), or null when there is none to give. */
+export function standingShareRank(standing: Standing): string | null {
+  const phrase = rankingPhrase(standing);
+  return phrase === null ? null : `${phrase} of ${insiders(standing.players)}`;
 }
 
 /** Words around the training records. Each training's own words live in training.ts. */
 export const TRAINING = {
   record: "Training record",
+  /** The chip on the training offer pop-up. */
+  tag: "Training",
   start: "Start training",
   skip: "Skip training",
   open: "How to play",
@@ -164,8 +165,25 @@ export function wrongMove(action: GuideAction, pointer: Pointer): string {
 export const PREPARING_MESSAGE = "Preparing the records.";
 export const START_PAGE_NOTE = "Read your orders first. The clock starts when you start the operation.";
 
+/** Words on the Ministry's poster, the start page. Our own slogan, never Orwell's. */
+export const POSTER = {
+  slogan: ["You are never alone.", "The Ministry is watching."],
+  issuer: "Ministry of Truth",
+  report: "Report for duty",
+} as const;
+
+/** Words on the resistance's flyer, pasted over a corner of the Ministry's poster. */
+export const RESISTANCE_FLYER = {
+  heading: "Wanted",
+  lines: ["Eyes inside", "the Ministry."],
+  call: "Mark the cameras. Join us.",
+  /** Typed on each tear-off tab at its foot: a number to call, in the 555-01xx range kept for fiction. */
+  tab: "555-0137",
+} as const;
+
 /** Words on the sealed folder each record arrives in. */
 export const FOLDER = {
+  open: "Break the seal",
   stamp: "Top secret",
   sender: "Ministry of Truth",
   eyesOnly: "Eyes only",
@@ -295,7 +313,7 @@ export function hintMessage(hint: Hint, lies: boolean): string {
   }
 }
 
-/** The result line in the Archivist's report: the facts of a closed record. */
+/** The result line in the resistance's report: the facts of a closed record. */
 export function verdictMessage(game: Game, isFinal: boolean, totalSeconds: number): string {
   const record = `Record ${formatRecordNo(game.recordNo)}`;
   const tally = `${plural(game.hints, "hint")} and ${plural(game.strikes, "strike")}`;
