@@ -23,7 +23,9 @@ type Props = {
  */
 export function LetterScreen({ dayNumber, day, toppled, recordNo, notice, actions, children }: Props) {
   useEffect(() => {
-    deliverLetter();
+    // The hiss belongs to the slide: with reduced motion the letter simply appears, in silence,
+    // like the folder (useRecordOpening).
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) deliverLetter();
   }, []);
 
   return (

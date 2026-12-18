@@ -11,6 +11,7 @@ import {
   seenMessage,
   sightMessage,
 } from "../game/copy.ts";
+import { feelMark, feelStrike } from "../lib/haptics.ts";
 import { lightLines, lightsOff, ringBell, seen, shutter, stampThud, tick, typeKeys, wakeSound } from "../lib/sound.ts";
 import { usePointer } from "./usePointer.ts";
 
@@ -117,6 +118,7 @@ export function useBoardPlay({ game, moves, run, setMessage, lostMessage }: Opti
             if (outcome === "marked") {
               setJustMarked(cell);
               shutter();
+              feelMark();
             } else {
               typeIn(game, after, cell);
             }
@@ -151,6 +153,7 @@ export function useBoardPlay({ game, moves, run, setMessage, lostMessage }: Opti
             if (after.cells[cell].kind === "marked") {
               setJustMarked(cell);
               shutter();
+              feelMark();
             } else {
               tick();
             }
@@ -167,6 +170,7 @@ export function useBoardPlay({ game, moves, run, setMessage, lostMessage }: Opti
             if (outcome === "seen") {
               const lost = after.status === "lost";
               seen(lost);
+              feelStrike();
               alarmCount.current += 1;
               setAlarm({ kind: lost ? "loss" : "strike", id: alarmCount.current });
               setMessage(lost ? say(lostMessage) : { text: seenMessage(after.strikes, after.maxStrikes), alert: true });

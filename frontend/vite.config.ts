@@ -6,7 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    // Two pages: the game, and the privacy notice at its own address (/privacy.html).
+    // Two pages: the game, and the privacy notice at its own address (/privacy.html). The video
+    // studio (videos.html) is left out on purpose: the dev server serves it, the build never does.
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL("index.html", import.meta.url)),

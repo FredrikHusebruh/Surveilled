@@ -2,6 +2,17 @@
 node_modules/
 dist/
 
+# Marketing videos and their tools: kept out of git, on this machine only
+/videos/
+/frontend/src/videos/
+/frontend/videos.html
+
+# Claude skills (HyperFrames and its lock file), research notes and reports: local only
+/.claude/skills/
+/skills-lock.json
+/research_notes/
+/reports/
+
 # Python
 .venv/
 __pycache__/
@@ -13,3 +24,4 @@ __pycache__/
 .env
 .env.*
 !.env.example
+

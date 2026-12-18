@@ -14,7 +14,7 @@ export const PRIVACY_CONTACT = {
 };
 
 /** Shown at the top of the notice. Change it whenever a section changes. */
-export const PRIVACY_UPDATED = "23 November 2026";
+export const PRIVACY_UPDATED = "18 December 2026";
 
 export const PRIVACY_PATH = "/privacy.html";
 
@@ -55,7 +55,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     items: [
       "Your games, training records included: kept only in the game server's memory, never written to disk. Training records are never scored, ranked or logged. They are gone when the server restarts, which happens whenever the game is updated, or sooner when room is needed for newer games.",
       "Your standing: when your day ends, the server stores one row in our database with the date, how many levels you filed and your score. It is linked to a one-way hash of your cookie's number, never the number itself. These rows are deleted automatically after one year.",
-      "Anonymous results: for each finished level the server logs the day, level, time, strikes and hints, with nothing that identifies you. We use them to tune how hard the puzzles are.",
+      "Anonymous results: for each finished level the server logs the day, level, time, strikes and hints, with nothing that identifies you. We use them to tune how hard the puzzles are. The server keeps only its most recent log lines, up to a fixed size, and overwrites the oldest.",
       "In your browser only: your toppling streak, that you have acknowledged the cookie notice, which training records you have filed or skipped, and whether you turned the typewriter sound off. These stay in your browser's local storage and are never sent to us.",
     ],
   },
@@ -73,21 +73,27 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     items: [
       "Netlify: hosts the website and passes game requests on to our server.",
       "Oracle Cloud: runs the game server, in Stockholm, Sweden.",
-      "Supabase: hosts the database that holds the standings.",
-      "Google Fonts: serves the game's typefaces. Your browser fetches them from Google, which receives your IP address.",
+      "Supabase: hosts the database that holds the standings, in Frankfurt, Germany.",
+    ],
+  },
+  {
+    title: "Nothing from other sites",
+    paragraphs: [
+      "The game's typefaces are served with the website itself, so your browser fetches nothing from anyone else.",
     ],
   },
   {
     title: "Data outside the EEA",
     paragraphs: [
-      "Netlify, Supabase and Google are based in the United States, so some data may be processed there, under the safeguards GDPR requires for such transfers.",
+      "The game server runs in Sweden and the standings are stored in Germany. Netlify, Oracle and Supabase are American companies, though, and Netlify serves the website from servers around the world, so some data, such as your IP address, may be processed in the United States.",
+      "Such transfers rely on the EU–US Data Privacy Framework where the company is certified under it, and otherwise on the European Commission's standard contractual clauses (GDPR article 46).",
     ],
   },
   {
     title: "Your rights",
     paragraphs: [
-      "You can ask for access to, correction of or deletion of your data, or object to how it is used. Because we only know you by a random number, the simplest way is to delete this site's cookies and local storage in your browser: after that nothing we hold can be linked to you.",
-      "To have your stored standings deleted, write to the contact above. Your browser's site settings show the sv_player cookie's value; include it so we can find your rows.",
+      "You can ask for access to your data, or for it to be corrected, deleted or restricted (kept but no longer used), and you can object to how it is used. Because we only know you by a random number, the simplest way is to delete this site's cookies and local storage in your browser: after that nothing we hold can be linked to you.",
+      "To see or delete your stored standings, write to the contact above. Your browser's site settings show the sv_player cookie's value; include it so we can find your rows.",
       "If you think we handle your data wrongly, you can complain to the Norwegian Data Protection Authority (Datatilsynet), datatilsynet.no.",
     ],
   },

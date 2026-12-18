@@ -1,17 +1,28 @@
 # Production stack on the Oracle VM: the API behind Caddy, which serves HTTPS with an automatic
 # certificate for API_HOST. The deploy workflow copies backend/ and deploy/ to /opt/surveilled and
 # runs `API_HOST=... docker compose up -d --build` from this folder.
+
+# Logs are capped, so they never fill the disk and old lines don't pile up for ever: Docker keeps at
+# most three 10 MB files per container and overwrites the oldest. The privacy notice says so.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   api:
     build: ../backend
     env_file: ../backend.env
     restart: unless-stopped
+    logging: *logging
     expose:
       - "8000"
 
   caddy:
     image: caddy:2.10
     restart: unless-stopped
+    logging: *logging
     depends_on:
       - api
     environment:

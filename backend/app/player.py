@@ -18,12 +18,17 @@ _ID_PATTERN = re.compile(r"[0-9a-f]{32}")
 _MAX_AGE_SECONDS = 400 * 24 * 60 * 60
 
 
+def is_player_id(value: str) -> bool:
+    """Whether `value` has the shape of an id this server issues (32 lowercase hex digits)."""
+    return _ID_PATTERN.fullmatch(value) is not None
+
+
 def get_player_id(
     request: Request, response: Response, settings: Annotated[Settings, Depends(get_settings)]
 ) -> str:
     """The caller's player id. A missing or malformed cookie gets a fresh id, never a guess."""
     candidate = request.cookies.get(PLAYER_COOKIE)
-    player_id = candidate if candidate and _ID_PATTERN.fullmatch(candidate) else uuid4().hex
+    player_id = candidate if candidate is not None and is_player_id(candidate) else uuid4().hex
     response.set_cookie(
         PLAYER_COOKIE,
         player_id,

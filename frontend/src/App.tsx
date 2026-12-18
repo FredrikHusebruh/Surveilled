@@ -58,7 +58,11 @@ export default function App() {
   const trainingDone = useTrainingDone();
   const onStartPage = daily !== null && level !== null && level.state === "open";
   const closed = game !== null && game.status !== "play";
-  const report = useReport(closed && daily !== null && level !== null ? `${daily.day}:${level.level}` : null, game?.status === "lost");
+  const recordKey = daily !== null && level !== null ? `${daily.day}:${level.level}` : null;
+  // The report only comes once the record is in front of the player: never behind the poster or
+  // under a training record, so its beat to see the board, its focus move and Escape all happen
+  // where the letter will appear.
+  const report = useReport(closed && onDuty && training === null ? recordKey : null, game?.status === "lost");
 
   const dayOver = daily !== null && daily.outcome !== "playing";
   // Refreshed each time the report opens: other time zones keep finishing the same day.
@@ -74,9 +78,15 @@ export default function App() {
   const side = report.open ? "report" : helpOpen ? "rules" : null;
   const closeSide = side === "report" ? report.hide : () => setHelpOpen(false);
   const sideHeading = useSideSheet(side, closeSide);
-  // Once a letter has been read, the typewriter rises back into view when it goes.
-  const [letterSeen, setLetterSeen] = useState(false);
-  if (side === "report" && !letterSeen) setLetterSeen(true);
+  const lettered = side === "report" && daily !== null && level !== null && game !== null;
+  // The typewriter rises back into view only when this record's letter goes (Back to record),
+  // never when another record's sheet is fed in: that is the paper feed's alone.
+  const [lastLetter, setLastLetter] = useState({ lettered, recordKey });
+  const [rising, setRising] = useState(false);
+  if (lastLetter.lettered !== lettered || lastLetter.recordKey !== recordKey) {
+    setLastLetter({ lettered, recordKey });
+    setRising(lastLetter.lettered && !lettered && lastLetter.recordKey === recordKey);
+  }
 
   const startTraining = (trainingLevel: number, fromOrders: boolean) => {
     wakeSound();
@@ -122,8 +132,11 @@ export default function App() {
     // The orders, out of the folder and on the desk. Start operation is what starts the record and
     // its clock, and feeds the record's sheet into the typewriter.
     const trainingFirst = trainingDone.trainingFirst(level.level);
+    const offering = trainingFirst && training === null;
     screen = (
-      <Desk dayNumber={daily.dayNumber} day={daily.day} toppled={daily.outcome === "toppled"} notice={notice} fixedHeight>
+      // The training offer is a modal dialog, which makes the desk under it inert, so the cookie
+      // notice waits until the offer is answered instead of sitting there unusable.
+      <Desk dayNumber={daily.dayNumber} day={daily.day} toppled={daily.outcome === "toppled"} notice={offering ? undefined : notice} fixedHeight>
         <Briefing
           dayNumber={daily.dayNumber}
           level={level.level}
@@ -150,7 +163,7 @@ export default function App() {
           </Button>
         </div>
         {/* Unmounted while a training is played: an open modal dialog would make it inert. */}
-        {trainingFirst && training === null && (
+        {offering && (
           <TrainingOffer
             level={level.level}
             numeral={romanNumeral(level.level - 1)}
@@ -162,12 +175,11 @@ export default function App() {
     );
   } else {
     const nextOpen = daily !== null && level !== null && daily.levels[level.level]?.state === "open";
-    const lettered = side === "report" && daily !== null && level !== null && game !== null;
     // While the letter is in, the typewriter sinks out of view (fixed, so it never makes the page
     // scroll) and stays mounted, inert; Back to record raises it again.
     const machineMotion = lettered
       ? "fixed inset-0 motion-safe:animate-sink motion-reduce:invisible"
-      : letterSeen
+      : rising
         ? "motion-safe:animate-rise"
         : "";
     screen = (
